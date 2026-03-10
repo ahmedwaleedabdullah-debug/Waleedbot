@@ -1,0 +1,222 @@
+[10/03, 1:30 pm] Waleed Abdullah: import express from "express"
+import fetch from "node-fetch"
+
+const app = express()
+
+app.use(express.json())
+app.use(express.static("public"))
+
+const API_KEY="YOUR_OPENAI_API_KEY"
+
+let chats=[]
+
+app.post("/chat", async(req,res)=>{
+
+const userMsg=req.body.message
+
+const response=await fetch(
+"https://api.openai.com/v1/chat/completions",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":`Bearer ${API_KEY}`
+},
+body:JSON.stringify({
+model:"gpt-4.1-mini",
+stream:false,
+messages:[
+{role:"system",content:"You are a helpful AI"},
+{role:"user",content:userMsg}
+]
+})
+}
+)
+
+const data=await response.json()
+
+const reply=data.choices[0].message.content
+
+chats.push({
+user:userMsg,
+ai:reply,
+time:Date.now()
+})
+
+res.send({reply})
+
+})
+
+app.get("/history",(req,res)=>{
+res.send(chats)
+})
+
+app.listen(3000,()=>{
+console.log("AI Server running")
+})
+[10/03, 1:30 pm] Waleed Abdullah: <!DOCTYPE html>
+<html>
+
+<head>
+<title>AI Chat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+<h3>Chat History</h3>
+<div id="history"></div>
+</div>
+
+<div class="chat-area">
+
+<div id="messages"></div>
+
+<div class="input-area">
+<input id="msg" placeholder="Message AI...">
+<button onclick="send()">Send</button>
+</div>
+
+</div>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
+[10/03, 1:30 pm] Waleed Abdullah: body{
+margin:0;
+font-family:Arial;
+background:#0f172a;
+color:white;
+}
+
+.container{
+display:flex;
+height:100vh;
+}
+
+.sidebar{
+width:250px;
+background:#020617;
+padding:10px;
+overflow:auto;
+}
+
+.chat-area{
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+#messages{
+flex:1;
+overflow:auto;
+padding:20px;
+}
+
+.input-area{
+display:flex;
+padding:10px;
+background:#1e293b;
+}
+
+input{
+flex:1;
+padding:10px;
+border:none;
+border-radius:5px;
+}
+
+button{
+padding:10px;
+margin-left:5px;
+}
+[10/03, 1:30 pm] Waleed Abdullah: async function send(){
+
+let msg=document.getElementById("msg").value
+
+messages.innerHTML+=`<p><b>You:</b> ${msg}</p>`
+
+let res=await fetch("/chat",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({message:msg})
+})
+
+let data=await res.json()
+
+typeText(data.reply)
+
+}
+
+function typeText(text){
+
+let i=0
+let p=document.createElement("p")
+
+messages.appendChild(p)
+
+let interval=setInterval(()=>{
+
+p.innerHTML+=text[i]
+
+i++
+
+if(i>=text.length){
+clearInterval(interval)
+}
+
+},20)
+
+}
+[10/03, 1:30 pm] Waleed Abdullah: @media(max-width:700px){
+
+.sidebar{
+display:none;
+}
+
+}
+[10/03, 1:30 pm] Waleed Abdullah: fetch("https://api.openai.com/v1/images/generations",{
+method:"POST",
+headers:{
+"Authorization":"Bearer API_KEY",
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+model:"gpt-image-1",
+prompt:"A futuristic city"
+})
+})
+[10/03, 1:31 pm] Waleed Abdullah: async function generateVideo(){
+
+const prompt = document.getElementById("prompt").value
+
+const response = await fetch("https://api.runwayml.com/v1/video/generate",{
+
+method:"POST",
+
+headers:{
+"Authorization":"Bearer YOUR_API_KEY",
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+prompt: prompt,
+duration:5
+})
+
+})
+
+const data = await response.json()
+
+document.getElementById("result").innerHTML =
+`<video controls src="${data.video_url}"></video>`
+
+}
